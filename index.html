@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ETA Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ── Tokens ── */
+:root {
+  --bg: #F2EFE8; --surface: #FFFFFE; --surface-alt: #F8F5EF;
+  --ink: #19170F; --ink-mid: #4A4640; --ink-muted: #8A867E;
+  --navy: #1A3A5C; --navy-light: #EAF1FB;
+  --amber: #B87D00; --amber-light: #FDF6E0;
+  --border: #D8D3C9; --border-light: #EAE6DF;
+  --success: #1A5C3A; --success-bg: #EDF7F1;
+  --caution: #8A5200; --caution-bg: #FFF8EC;
+  --danger: #8A1A1A; --danger-bg: #FDF0F0;
+  --radius: 6px; --radius-lg: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1115; --surface: #1A1D24; --surface-alt: #1E2229;
+    --ink: #E8E4D8; --ink-mid: #A8A49A; --ink-muted: #66625A;
+    --navy: #5B8FD4; --navy-light: #0D1E33;
+    --amber: #D4950A; --amber-light: #1E1500;
+    --border: #2A2E38; --border-light: #232731;
+    --success: #34A86A; --success-bg: #0D2119;
+    --caution: #C4860D; --caution-bg: #1E1200;
+    --danger: #D44040; --danger-bg: #200A0A;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1115; --surface: #1A1D24; --surface-alt: #1E2229;
+  --ink: #E8E4D8; --ink-mid: #A8A49A; --ink-muted: #66625A;
+  --navy: #5B8FD4; --navy-light: #0D1E33;
+  --amber: #D4950A; --amber-light: #1E1500;
+  --border: #2A2E38; --border-light: #232731;
+  --success: #34A86A; --success-bg: #0D2119;
+  --caution: #C4860D; --caution-bg: #1E1200;
+  --danger: #D44040; --danger-bg: #200A0A;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg); color: var(--ink);
+  font-size: 14px; line-height: 1.5; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+.site-header {
+  background: var(--navy); color: #fff;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: stretch;
+  height: 56px;
+  position: sticky; top: 0; z-index: 200;
+}
+.hdr-logo {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 15px; font-weight: 700;
+  color: #fff; opacity: 0.9;
+  padding: 0 20px 0 24px;
+  display: flex; align-items: center;
+  border-right: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+.deal-name-wrap {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 20px; min-width: 0;
+  border-right: 1px solid rgba(255,255,255,0.12);
+}
+.deal-name-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255,255,255,0.38);
+  white-space: nowrap;
+}
+#deal-name {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 15px; font-weight: 700;
+  background: transparent; border: none;
+  color: rgba(255,255,255,0.92); outline: none;
+  width: 100%; min-width: 0;
+}
+#deal-name::placeholder { color: rgba(255,255,255,0.18); font-style: italic; font-weight: 400; }
+.header-actions {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px 0 16px;
+}
+.hdr-save-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: rgba(255,255,255,0.38);
+  transition: color 0.3s; white-space: nowrap;
+  padding-right: 6px;
+}
+.hdr-save-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.18); transition: background 0.3s; flex-shrink: 0;
+}
+.hdr-save-status.just-saved .hdr-save-dot { background: #34A86A; }
+.hdr-save-status.just-saved { color: rgba(255,255,255,0.85); }
+.hdr-btn {
+  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 500;
+  padding: 5px 11px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: transparent; color: rgba(255,255,255,0.7);
+  border-radius: 5px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: all 0.12s; white-space: nowrap;
+}
+.hdr-btn:hover { border-color: rgba(255,255,255,0.55); color: #fff; }
+.hdr-btn-primary { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.32); color: #fff; }
+.hdr-btn-primary:hover { background: rgba(255,255,255,0.18); }
+
+/* ── Tab Nav ── */
+.tab-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  position: sticky; top: 56px; z-index: 190;
+  overflow-x: auto;
+}
+.tab {
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--ink-muted); padding: 14px 20px;
+  border: none; background: transparent; cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s; white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 600; }
+
+/* ── Tool Panels ── */
+.tool-panel { display: none; }
+.tool-panel.active { display: block; }
+
+/* ── Page Wrap ── */
+.page-wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.page-title-block { margin-bottom: 28px; }
+.page-title-block h1 {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 26px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.02em; text-wrap: balance;
+}
+.page-title-block p { color: var(--ink-muted); margin-top: 5px; font-size: 13.5px; }
+
+/* ── Main Grids ── */
+.main-grid {
+  display: grid; gap: 24px; align-items: start;
+}
+.grid-bb  { grid-template-columns: 1fr 340px; }
+.grid-ds  { grid-template-columns: 1fr 320px; }
+.grid-sde { grid-template-columns: 1fr 360px; }
+.grid-dm  { grid-template-columns: 1fr 360px; }
+@media (max-width: 860px) { .main-grid { grid-template-columns: 1fr !important; } }
+
+/* ── Shared: Results Panel ── */
+.results-panel {
+  position: sticky; top: 120px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* ── Shared: Cards ── */
+.score-card, .result-card, .dscr-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.score-card-header, .result-card-header, .dscr-card-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-muted);
+}
+.score-hero, .dscr-hero {
+  padding: 24px 20px 20px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.score-number, .dscr-number {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 52px; font-weight: 500; line-height: 1;
+  color: var(--ink); font-variant-numeric: tabular-nums; transition: color 0.3s;
+}
+.score-label, .score-sublabel, .dscr-label {
+  font-size: 11.5px; color: var(--ink-muted); margin-top: 4px;
+}
+.tier-badge, .dscr-threshold {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 16px; border-radius: 99px;
+  font-size: 13px; font-weight: 600;
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.04em; margin-top: 12px; transition: all 0.3s;
+}
+.tier-a  { background: var(--success-bg); color: var(--success); }
+.tier-b  { background: var(--navy-light);  color: var(--navy); }
+.tier-c  { background: var(--amber-light); color: var(--amber); }
+.tier-d  { background: var(--danger-bg);   color: var(--danger); }
+.tier-ko { background: var(--danger-bg);   color: var(--danger); }
+.pass-threshold { background: var(--success-bg); color: var(--success); }
+.warn-threshold { background: var(--caution-bg); color: var(--caution); }
+.fail-threshold { background: var(--danger-bg);  color: var(--danger); }
+
+/* ── Shared: Breakdown Rows ── */
+.breakdown-rows { padding: 8px 0; }
+.breakdown-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 20px; border-bottom: 1px solid var(--border-light);
+}
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-label { font-size: 12.5px; color: var(--ink-mid); font-weight: 500; }
+.breakdown-bar-wrap, .breakdown-right { display: flex; align-items: center; gap: 8px; }
+.breakdown-bar-track {
+  width: 80px; height: 5px;
+  background: var(--border); border-radius: 99px; overflow: hidden;
+}
+.breakdown-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: var(--navy); transition: width 0.4s ease;
+}
+.breakdown-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; color: var(--ink); font-weight: 500;
+  min-width: 36px; text-align: right; font-variant-numeric: tabular-nums;
+}
+
+/* ── Shared: Rec Box ── */
+.recommendation-box, .rec-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 20px;
+}
+.rec-heading {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px;
+}
+.rec-text { color: var(--ink-mid); font-size: 13px; line-height: 1.6; }
+
+/* ── Shared: Input Rows ── */
+.input-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 12px; padding: 11px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+.input-row:last-child { border-bottom: none; }
+.input-row.subtotal-row {
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.row-label { font-size: 13px; color: var(--ink); }
+.row-note  { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+
+.input-right {
+  display: flex; align-items: center;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; background: var(--surface);
+}
+.currency-sym, .input-prefix {
+  padding: 6px 8px 6px 10px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+  color: var(--ink-muted); background: var(--surface-alt);
+  border-right: 1px solid var(--border); line-height: 1;
+}
+.input-suffix {
+  padding: 6px 10px 6px 8px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+  color: var(--ink-muted); background: var(--surface-alt);
+  border-left: 1px solid var(--border); line-height: 1; white-space: nowrap;
+}
+.num-input {
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500;
+  width: 130px; padding: 6px 10px;
+  border: none; background: transparent; color: var(--ink);
+  text-align: right; outline: none; font-variant-numeric: tabular-nums;
+}
+.num-input::placeholder { color: var(--border); }
+.subtotal-val {
+  font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; font-weight: 500;
+  color: var(--ink); text-align: right; font-variant-numeric: tabular-nums;
+  min-width: 142px;
+}
+
+/* ── Buy Box ── */
+.inputs-panel { display: flex; flex-direction: column; gap: 18px; }
+.criteria-group {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.group-header {
+  padding: 12px 18px; background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.group-header.space-between { justify-content: space-between; }
+.group-header h2 {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-mid);
+}
+.group-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 500;
+}
+.group-weight { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted); }
+.tag-knockout { background: var(--danger-bg);   color: var(--danger); }
+.tag-financial { background: var(--navy-light);  color: var(--navy); }
+.tag-business  { background: var(--amber-light); color: var(--amber); }
+.tag-market    { background: var(--success-bg);  color: var(--success); }
+.tag-deal      { background: var(--surface-alt); color: var(--ink-mid); border: 1px solid var(--border); }
+
+.criterion-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 12px; padding: 11px 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+.criterion-row:last-child { border-bottom: none; }
+.criterion-label { font-size: 13px; color: var(--ink); font-weight: 400; }
+.criterion-note  { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+
+.criterion-select {
+  font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 500;
+  padding: 5px 28px 5px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink);
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A867E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center;
+  min-width: 132px; transition: border-color 0.15s;
+}
+.criterion-select:focus { outline: none; border-color: var(--navy); }
+.criterion-select[data-val="meets"]   { border-color: var(--success); color: var(--success); }
+.criterion-select[data-val="partial"] { border-color: var(--caution); color: var(--caution); }
+.criterion-select[data-val="fails"]   { border-color: var(--danger);  color: var(--danger); }
+
+.knockout-list { padding: 10px 20px; display: flex; flex-direction: column; gap: 6px; }
+.ko-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.ko-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.ko-dot.pass    { background: var(--success); }
+.ko-dot.fail    { background: var(--danger); }
+.ko-dot.unknown { background: var(--border); }
+.ko-text { color: var(--ink-mid); }
+.ko-text.fail { color: var(--danger); }
+
+/* ── Deal Score ── */
+.factor-row { padding: 14px 18px; border-bottom: 1px solid var(--border-light); }
+.factor-row:last-child { border-bottom: none; }
+.factor-label { font-size: 13px; color: var(--ink); font-weight: 400; }
+.factor-note  { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+.score-pip-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.pip-btn {
+  width: 32px; height: 32px; border-radius: var(--radius);
+  border: 1.5px solid var(--border); background: var(--surface);
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500;
+  color: var(--ink-muted); cursor: pointer; transition: all 0.12s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pip-btn:hover { border-color: var(--navy); color: var(--navy); }
+.pip-btn.active-1 { background: var(--danger-bg);   border-color: var(--danger);  color: var(--danger); }
+.pip-btn.active-2 { background: var(--caution-bg);  border-color: var(--caution); color: var(--caution); }
+.pip-btn.active-3 { background: var(--amber-light); border-color: var(--amber);   color: var(--amber); }
+.pip-btn.active-4 { background: var(--navy-light);  border-color: var(--navy);    color: var(--navy); }
+.pip-btn.active-5 { background: var(--success-bg);  border-color: var(--success); color: var(--success); }
+.pip-labels { display: flex; justify-content: space-between; padding: 4px 0 0; }
+.pip-label { font-size: 10.5px; color: var(--ink-muted); width: 32px; text-align: center; }
+
+/* ── SDE Calc ── */
+.worksheet { display: flex; flex-direction: column; gap: 18px; }
+.ws-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.ws-header {
+  padding: 12px 20px; background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ws-header h2 {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-mid);
+}
+.ws-total-row { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.category-divider {
+  padding: 8px 20px 4px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-muted);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sde-hero { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+.sde-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
+.sde-value { font-family: 'IBM Plex Mono', monospace; font-size: 40px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.sde-margin { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+.metric-rows { padding: 6px 0; }
+.metric-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; border-bottom: 1px solid var(--border-light); }
+.metric-row:last-child { border-bottom: none; }
+.metric-label { font-size: 12.5px; color: var(--ink-mid); }
+.metric-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.val-table { width: 100%; border-collapse: collapse; }
+.val-table th { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); padding: 10px 20px 8px; text-align: left; border-bottom: 1px solid var(--border); background: var(--surface-alt); }
+.val-table th:last-child { text-align: right; }
+.val-table td { padding: 9px 20px; font-size: 13px; border-bottom: 1px solid var(--border-light); font-variant-numeric: tabular-nums; }
+.val-table tr:last-child td { border-bottom: none; }
+.val-table td:first-child { font-family: 'IBM Plex Mono', monospace; color: var(--ink-mid); }
+.val-table td:last-child { font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: right; color: var(--ink); }
+.val-table tr.highlight-row { background: var(--amber-light); }
+.val-table tr.highlight-row td { color: var(--amber); font-weight: 600; }
+
+.asking-input-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.asking-label { font-size: 13px; color: var(--ink-mid); font-weight: 500; flex: 1; }
+.asking-result { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; color: var(--ink); min-width: 90px; text-align: right; font-variant-numeric: tabular-nums; }
+.asking-result.low  { color: var(--success); }
+.asking-result.fair { color: var(--amber); }
+.asking-result.high { color: var(--danger); }
+
+/* ── Debt Model ── */
+.loan-tabs {
+  display: flex; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+  margin-bottom: 20px; background: var(--surface);
+}
+.loan-tab {
+  flex: 1; padding: 12px 18px; border: none; background: transparent;
+  cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--ink-muted); border-right: 1px solid var(--border);
+  transition: all 0.15s; text-align: left;
+}
+.loan-tab:last-child { border-right: none; }
+.loan-tab.active { background: var(--navy); color: #fff; }
+.loan-tab .tab-name { font-weight: 600; }
+.loan-tab .tab-hint { font-size: 11px; display: block; margin-top: 1px; opacity: 0.7; }
+
+.inputs-col { display: flex; flex-direction: column; gap: 18px; }
+.input-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.section-header {
+  padding: 12px 20px; background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-mid);
+}
+.derived-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 20px; border-bottom: 1px solid var(--border-light);
+  background: var(--surface-alt);
+}
+.derived-row:last-child { border-bottom: none; }
+.derived-label { font-size: 12.5px; color: var(--ink-mid); }
+.derived-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.cf-table { width: 100%; border-collapse: collapse; }
+.cf-table td { padding: 9px 20px; font-size: 13px; border-bottom: 1px solid var(--border-light); font-variant-numeric: tabular-nums; }
+.cf-table tr:last-child td { border-bottom: none; }
+.cf-table td:first-child { color: var(--ink-mid); font-size: 12.5px; }
+.cf-table td:last-child { font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-align: right; color: var(--ink); }
+.cf-table tr.total-row { background: var(--surface-alt); border-top: 1px solid var(--border); }
+.cf-table tr.total-row td { font-weight: 600; }
+.cf-table tr.total-row td:last-child.positive { color: var(--success); }
+.cf-table tr.total-row td:last-child.negative { color: var(--danger); }
+
+.max-pp-card {
+  background: var(--amber-light); border: 1px solid var(--amber);
+  border-radius: var(--radius-lg); padding: 18px 20px;
+}
+.max-pp-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+.max-pp-value { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 500; color: var(--amber); font-variant-numeric: tabular-nums; }
+.max-pp-note { font-size: 12px; color: var(--caution); margin-top: 6px; line-height: 1.5; }
+
+.summary-note {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 20px;
+  font-size: 12.5px; color: var(--ink-mid); line-height: 1.6;
+}
+.summary-note .note-head { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px; }
+
+/* ── Print ── */
+@media print {
+  .tab-nav { display: none !important; }
+  .header-actions { display: none !important; }
+  .deal-name-wrap { border: none !important; }
+  .tool-panel { display: none !important; }
+  .tool-panel.active { display: block !important; }
+  .results-panel { position: static !important; }
+  .main-grid { grid-template-columns: 1fr !important; }
+  .loan-tabs { display: none !important; }
+  body { background: #fff !important; }
+  .site-header { position: static !important; height: auto !important; padding: 14px 24px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="site-header">
+  <span class="hdr-logo">ETA 2026</span>
+  <div class="deal-name-wrap">
+    <span class="deal-name-label">Deal</span>
+    <input id="deal-name" type="text" placeholder="Company name or deal codename" autocomplete="off">
+  </div>
+  <div class="header-actions">
+    <div class="hdr-save-status" id="hdr-save-status">
+      <span class="hdr-save-dot"></span>
+      <span id="hdr-save-label">Auto-saved</span>
+    </div>
+    <button class="hdr-btn" onclick="exportJSON()">↓ JSON</button>
+    <label class="hdr-btn" style="cursor:pointer">↑ JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+    <button class="hdr-btn hdr-btn-primary" onclick="window.print()">⎙ PDF</button>
+  </div>
+</header>
+
+<!-- ── Tab Nav ── -->
+<nav class="tab-nav">
+  <button class="tab active" onclick="showTab('buybox', this)">Buy Box</button>
+  <button class="tab" onclick="showTab('dealscore', this)">Deal Score</button>
+  <button class="tab" onclick="showTab('sdecalc', this)">SDE Calculator</button>
+  <button class="tab" onclick="showTab('debtmodel', this)">Debt Model</button>
+</nav>
+
+<!-- ════════════════════════════════════
+     PANEL 1: BUY BOX
+════════════════════════════════════ -->
+<div id="panel-buybox" class="tool-panel active">
+  <div class="page-wrap">
+    <div class="page-title-block">
+      <h1>Buy Box Evaluator</h1>
+      <p>Score a business against your acquisition criteria before advancing to deeper diligence.</p>
+    </div>
+
+    <div class="main-grid grid-bb">
+      <!-- Inputs -->
+      <div class="inputs-panel">
+
+        <div class="criteria-group">
+          <div class="group-header">
+            <h2>Knockout Criteria</h2>
+            <span class="group-tag tag-knockout">Hard filter — any fail disqualifies</span>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">SDE ≥ $200K annually</div>
+              <div class="criterion-note">Minimum floor for owner-operator viability</div>
+            </div>
+            <select class="criterion-select" data-id="sde_floor" data-type="knockout" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Meets</option>
+              <option value="partial">Borderline</option>
+              <option value="fails">Fails</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Business operating ≥ 3 years</div>
+              <div class="criterion-note">Track record required; early-stage risk too high</div>
+            </div>
+            <select class="criterion-select" data-id="age" data-type="knockout" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Meets</option>
+              <option value="partial">2–3 Years</option>
+              <option value="fails">Fails</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">No single customer &gt; 40% of revenue</div>
+              <div class="criterion-note">Concentration risk fatal at small scale</div>
+            </div>
+            <select class="criterion-select" data-id="concentration" data-type="knockout" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Meets</option>
+              <option value="partial">25–40%</option>
+              <option value="fails">Fails</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Seller willing to support transition</div>
+              <div class="criterion-note">Minimum 3–6 months post-close availability</div>
+            </div>
+            <select class="criterion-select" data-id="transition" data-type="knockout" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Yes, flexible</option>
+              <option value="partial">Limited availability</option>
+              <option value="fails">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header">
+            <h2>Financial Quality</h2>
+            <span class="group-tag tag-financial">35% of score</span>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Revenue $500K–$5M TTM</div>
+              <div class="criterion-note">Target range for sub-$1M SDE deals</div>
+            </div>
+            <select class="criterion-select" data-id="revenue_size" data-type="scored" data-weight="0.07" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">In Range</option>
+              <option value="partial">Outside Range</option>
+              <option value="fails">Far Outside</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">SDE margin ≥ 20%</div>
+              <div class="criterion-note">Healthy owner-operator return on effort</div>
+            </div>
+            <select class="criterion-select" data-id="sde_margin" data-type="scored" data-weight="0.07" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">≥ 20%</option>
+              <option value="partial">12–20%</option>
+              <option value="fails">&lt; 12%</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Revenue trend: flat or growing</div>
+              <div class="criterion-note">Declining revenue requires a clear thesis</div>
+            </div>
+            <select class="criterion-select" data-id="revenue_trend" data-type="scored" data-weight="0.07" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Growing YoY</option>
+              <option value="partial">Flat (±5%)</option>
+              <option value="fails">Declining</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">≥ 50% recurring or contracted revenue</div>
+              <div class="criterion-note">Retainers, subscriptions, or long-term contracts</div>
+            </div>
+            <select class="criterion-select" data-id="recurring" data-type="scored" data-weight="0.07" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">≥ 50%</option>
+              <option value="partial">25–50%</option>
+              <option value="fails">Mostly transactional</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Clean books (3 years P&amp;Ls available)</div>
+              <div class="criterion-note">CPA-prepared preferred; tax returns minimum</div>
+            </div>
+            <select class="criterion-select" data-id="clean_books" data-type="scored" data-weight="0.07" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">CPA-prepared</option>
+              <option value="partial">Tax returns only</option>
+              <option value="fails">Incomplete / mixed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header">
+            <h2>Business Quality</h2>
+            <span class="group-tag tag-business">30% of score</span>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Asset-light model</div>
+              <div class="criterion-note">No heavy capex, inventory, or real estate</div>
+            </div>
+            <select class="criterion-select" data-id="asset_light" data-type="scored" data-weight="0.075" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Fully asset-light</option>
+              <option value="partial">Moderate assets</option>
+              <option value="fails">Capital-intensive</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Low owner dependency</div>
+              <div class="criterion-note">Business runs without founder day-to-day</div>
+            </div>
+            <select class="criterion-select" data-id="owner_dep_bb" data-type="scored" data-weight="0.075" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Low dependency</option>
+              <option value="partial">Moderate dependency</option>
+              <option value="fails">Founder-dependent</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Stable team (&lt; 20 employees)</div>
+              <div class="criterion-note">Key employee tenure and turnover risk</div>
+            </div>
+            <select class="criterion-select" data-id="employees" data-type="scored" data-weight="0.075" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Stable, &lt; 20</option>
+              <option value="partial">Some turnover risk</option>
+              <option value="fails">High turnover / large</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Documented SOPs and processes</div>
+              <div class="criterion-note">Playbooks, documented workflows, handover-ready</div>
+            </div>
+            <select class="criterion-select" data-id="sops" data-type="scored" data-weight="0.075" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Well-documented</option>
+              <option value="partial">Partially documented</option>
+              <option value="fails">In founder's head</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header">
+            <h2>Market Position</h2>
+            <span class="group-tag tag-market">20% of score</span>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Defensible niche or loyal customer base</div>
+              <div class="criterion-note">Moat: expertise, relationships, switching costs</div>
+            </div>
+            <select class="criterion-select" data-id="niche" data-type="scored" data-weight="0.067" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Clear moat</option>
+              <option value="partial">Some differentiation</option>
+              <option value="fails">Commoditized</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Low platform or tech disruption risk</div>
+              <div class="criterion-note">Not dependent on one marketplace or vendor</div>
+            </div>
+            <select class="criterion-select" data-id="tech_risk_bb" data-type="scored" data-weight="0.067" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Well-diversified</option>
+              <option value="partial">Some concentration</option>
+              <option value="fails">High dependency</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Neutral-to-favorable industry tailwinds</div>
+              <div class="criterion-note">Market not structurally declining or disrupted</div>
+            </div>
+            <select class="criterion-select" data-id="tailwinds" data-type="scored" data-weight="0.067" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Growing market</option>
+              <option value="partial">Stable market</option>
+              <option value="fails">Declining / disrupted</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header">
+            <h2>Deal Terms</h2>
+            <span class="group-tag tag-deal">15% of score</span>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Asking price ≤ 3.5× SDE</div>
+              <div class="criterion-note">Reasonable multiple for sub-$500K SDE businesses</div>
+            </div>
+            <select class="criterion-select" data-id="price_multiple" data-type="scored" data-weight="0.05" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">≤ 3.0×</option>
+              <option value="partial">3.0–4.0×</option>
+              <option value="fails">&gt; 4.0×</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Seller financing offered (≥ 10%)</div>
+              <div class="criterion-note">Seller skin-in-game improves transition alignment</div>
+            </div>
+            <select class="criterion-select" data-id="seller_fin_bb" data-type="scored" data-weight="0.05" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Yes, ≥ 10%</option>
+              <option value="partial">Open to discussing</option>
+              <option value="fails">No</option>
+            </select>
+          </div>
+          <div class="criterion-row">
+            <div>
+              <div class="criterion-label">Remote-manageable / geographically flexible</div>
+              <div class="criterion-note">Can be operated without physical presence</div>
+            </div>
+            <select class="criterion-select" data-id="remote" data-type="scored" data-weight="0.05" onchange="bb_onSelect(this)">
+              <option value="unknown">— Select —</option>
+              <option value="meets">Fully remote</option>
+              <option value="partial">Light presence needed</option>
+              <option value="fails">Location-bound</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel">
+        <div class="score-card">
+          <div class="score-card-header">Overall Score</div>
+          <div class="score-hero">
+            <div class="score-number" id="bb_score-number">—</div>
+            <div class="score-label">out of 100</div>
+            <div id="bb_tier-badge" class="tier-badge tier-d" style="display:none;"></div>
+          </div>
+          <div class="breakdown-rows">
+            <div class="breakdown-row">
+              <span class="breakdown-label">Financial</span>
+              <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="bb_bar-financial" style="width:0%"></div></div>
+                <span class="breakdown-val" id="bb_val-financial">—</span>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Business</span>
+              <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="bb_bar-business" style="width:0%"></div></div>
+                <span class="breakdown-val" id="bb_val-business">—</span>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Market</span>
+              <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="bb_bar-market" style="width:0%"></div></div>
+                <span class="breakdown-val" id="bb_val-market">—</span>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Deal Terms</span>
+              <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="bb_bar-deal" style="width:0%"></div></div>
+                <span class="breakdown-val" id="bb_val-deal">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-card">
+          <div class="score-card-header">Knockout Criteria</div>
+          <div class="knockout-list" id="bb_knockout-list">
+            <div class="ko-item"><div class="ko-dot unknown"></div><span class="ko-text">SDE ≥ $200K</span></div>
+            <div class="ko-item"><div class="ko-dot unknown"></div><span class="ko-text">Business age ≥ 3 years</span></div>
+            <div class="ko-item"><div class="ko-dot unknown"></div><span class="ko-text">No customer &gt; 40%</span></div>
+            <div class="ko-item"><div class="ko-dot unknown"></div><span class="ko-text">Seller transition support</span></div>
+          </div>
+        </div>
+
+        <div class="recommendation-box">
+          <div class="rec-heading">Read</div>
+          <div class="rec-text" id="bb_rec-text">Select ratings for each criterion above to generate your buy box assessment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PANEL 2: DEAL SCORE
+════════════════════════════════════ -->
+<div id="panel-dealscore" class="tool-panel">
+  <div class="page-wrap">
+    <div class="page-title-block">
+      <h1>Deal Scoring Template</h1>
+      <p>Rate each factor 1–5 to produce a weighted score and deal tier across four dimensions.</p>
+    </div>
+
+    <div class="main-grid grid-ds">
+      <div class="inputs-panel">
+
+        <div class="criteria-group">
+          <div class="group-header space-between">
+            <h2>Financial Quality</h2>
+            <span class="group-weight">Weight 30%</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Revenue predictability</div>
+            <div class="factor-note">Recurring, contracted, or repeat vs. one-time project-based</div>
+            <div class="score-pip-row" data-id="rev_pred" data-group="financial"></div>
+            <div class="pip-labels"><span class="pip-label">Weak</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Strong</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">SDE margin quality</div>
+            <div class="factor-note">Margin level, add-back defensibility, and consistency over 3 years</div>
+            <div class="score-pip-row" data-id="ds_sde_margin" data-group="financial"></div>
+            <div class="pip-labels"><span class="pip-label">Weak</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Strong</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Revenue growth trend</div>
+            <div class="factor-note">3-year CAGR and trajectory heading into acquisition</div>
+            <div class="score-pip-row" data-id="growth" data-group="financial"></div>
+            <div class="pip-labels"><span class="pip-label">Declining</span><span class="pip-label"></span><span class="pip-label">Flat</span><span class="pip-label"></span><span class="pip-label">Growing</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Customer concentration</div>
+            <div class="factor-note">Spread across many clients; no single client &gt;20% preferred</div>
+            <div class="score-pip-row" data-id="ds_concentration" data-group="financial"></div>
+            <div class="pip-labels"><span class="pip-label">High risk</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Well spread</span></div>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header space-between">
+            <h2>Business Quality</h2>
+            <span class="group-weight">Weight 30%</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Owner dependency</div>
+            <div class="factor-note">Could an operator replace the owner without revenue loss?</div>
+            <div class="score-pip-row" data-id="owner_dep_ds" data-group="business"></div>
+            <div class="pip-labels"><span class="pip-label">Founder-only</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Transferable</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Team stability &amp; depth</div>
+            <div class="factor-note">Key employee tenure, skill depth, and retention risk</div>
+            <div class="score-pip-row" data-id="team" data-group="business"></div>
+            <div class="pip-labels"><span class="pip-label">Fragile</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Strong</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Systems &amp; operational maturity</div>
+            <div class="factor-note">SOPs, tooling, and process documentation</div>
+            <div class="score-pip-row" data-id="systems" data-group="business"></div>
+            <div class="pip-labels"><span class="pip-label">Ad hoc</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Systemized</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Brand &amp; competitive moat</div>
+            <div class="factor-note">Reputation, switching costs, proprietary IP or method</div>
+            <div class="score-pip-row" data-id="moat" data-group="business"></div>
+            <div class="pip-labels"><span class="pip-label">None</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Strong</span></div>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header space-between">
+            <h2>Deal Structure</h2>
+            <span class="group-weight">Weight 25%</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Price relative to SDE multiple</div>
+            <div class="factor-note">≤3× ideal; 3–4× fair; &gt;4× stretched for this size</div>
+            <div class="score-pip-row" data-id="price" data-group="deal"></div>
+            <div class="pip-labels"><span class="pip-label">&gt;4.5×</span><span class="pip-label"></span><span class="pip-label">3–4×</span><span class="pip-label"></span><span class="pip-label">≤2.5×</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Seller financing terms</div>
+            <div class="factor-note">Seller holding a note signals confidence in the business</div>
+            <div class="score-pip-row" data-id="seller_fin_ds" data-group="deal"></div>
+            <div class="pip-labels"><span class="pip-label">None</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">≥20%</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Transition &amp; training plan</div>
+            <div class="factor-note">Length and depth of seller involvement post-close</div>
+            <div class="score-pip-row" data-id="ds_transition" data-group="deal"></div>
+            <div class="pip-labels"><span class="pip-label">Minimal</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Robust</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Working capital included</div>
+            <div class="factor-note">AR, cash cushion, or normalized WC in deal terms</div>
+            <div class="score-pip-row" data-id="working_cap" data-group="deal"></div>
+            <div class="pip-labels"><span class="pip-label">Excluded</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Included</span></div>
+          </div>
+        </div>
+
+        <div class="criteria-group">
+          <div class="group-header space-between">
+            <h2>Risk Profile</h2>
+            <span class="group-weight">Weight 15%</span>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Industry &amp; macro risk</div>
+            <div class="factor-note">Structural headwinds, cyclicality, regulation</div>
+            <div class="score-pip-row" data-id="industry_risk" data-group="risk"></div>
+            <div class="pip-labels"><span class="pip-label">High risk</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Low risk</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Tech &amp; disruption exposure</div>
+            <div class="factor-note">AI, automation, or platform risk to the business model</div>
+            <div class="score-pip-row" data-id="tech_risk_ds" data-group="risk"></div>
+            <div class="pip-labels"><span class="pip-label">High risk</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Low risk</span></div>
+          </div>
+          <div class="factor-row">
+            <div class="factor-label">Seller motivation clarity</div>
+            <div class="factor-note">Retirement or lifestyle reasons preferred over distress</div>
+            <div class="score-pip-row" data-id="seller_motive" data-group="risk"></div>
+            <div class="pip-labels"><span class="pip-label">Unclear</span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label"></span><span class="pip-label">Clear</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel">
+        <div class="score-card">
+          <div class="score-card-header">Deal Score</div>
+          <div class="score-hero">
+            <div class="score-number" id="ds_total-score">—</div>
+            <div class="score-sublabel">out of 100</div>
+            <div class="tier-badge tier-d" id="ds_tier-badge" style="display:none;"></div>
+          </div>
+          <div class="breakdown-rows">
+            <div class="breakdown-row">
+              <span class="breakdown-label">Financial</span>
+              <div class="breakdown-right">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="ds_bar-financial" style="width:0%"></div></div>
+                <span class="breakdown-val" id="ds_val-financial">—</span>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Business</span>
+              <div class="breakdown-right">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="ds_bar-business" style="width:0%"></div></div>
+                <span class="breakdown-val" id="ds_val-business">—</span>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Deal</span>
+              <div class="breakdown-right">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="ds_bar-deal" style="width:0%"></div></div>
+                <span class="breakdown-val" id="ds_val-deal">—</span>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">Risk</span>
+              <div class="breakdown-right">
+                <div class="breakdown-bar-track"><div class="breakdown-bar-fill" id="ds_bar-risk" style="width:0%"></div></div>
+                <span class="breakdown-val" id="ds_val-risk">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rec-box">
+          <div class="rec-heading">Read</div>
+          <div class="rec-text" id="ds_rec-text">Select scores above to generate your deal assessment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PANEL 3: SDE CALCULATOR
+════════════════════════════════════ -->
+<div id="panel-sdecalc" class="tool-panel">
+  <div class="page-wrap">
+    <div class="page-title-block">
+      <h1>Adjusted SDE Calculator</h1>
+      <p>Normalize reported earnings to Seller's Discretionary Earnings by working through income statement add-backs.</p>
+    </div>
+
+    <div class="main-grid grid-sde">
+      <div class="worksheet">
+
+        <div class="ws-section">
+          <div class="ws-header">
+            <h2>Income Statement (As Reported)</h2>
+            <span class="ws-total-row">Net Income → <span id="net-income-display">$0</span></span>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Revenue (TTM)</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="revenue" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Cost of Goods Sold (COGS)<div class="row-note">Direct costs tied to delivering the product or service</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="cogs" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row subtotal-row">
+            <div class="row-label">Gross Profit</div>
+            <div class="subtotal-val" id="gross-profit">$0</div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Operating Expenses (ex. owner comp)<div class="row-note">Payroll (non-owner), software, marketing, rent, etc.</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="opex" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Owner Compensation (W-2 salary or draws)<div class="row-note">Include all distributions, guaranteed payments</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="owner_comp_reported" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Depreciation &amp; Amortization</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="da" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Interest Expense</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="interest" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Taxes (if applicable)</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="taxes" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row subtotal-row">
+            <div class="row-label">Net Income (as reported)</div>
+            <div class="subtotal-val" id="net-income">$0</div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-header">
+            <h2>Add-Backs</h2>
+            <span class="ws-total-row">Total → <span id="addbacks-total-display">$0</span></span>
+          </div>
+          <div class="category-divider">Owner Compensation</div>
+          <div class="input-row">
+            <div class="row-label">Owner W-2 salary / draws<div class="row-note">Full compensation to be replaced by your own salary draw</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_owner_salary" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Owner benefits (health, dental, vision)</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_owner_benefits" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Personal vehicle / auto expense</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_auto" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Other personal expenses run through business<div class="row-note">Travel, meals, phone, club memberships, etc.</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_personal" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="category-divider">Non-Cash &amp; Non-Recurring</div>
+          <div class="input-row">
+            <div class="row-label">Depreciation &amp; Amortization</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_da" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Interest expense (financing costs)</div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_interest" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">One-time / non-recurring expenses<div class="row-note">Legal fees, moving costs, one-off projects</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_onetime" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Other add-backs<div class="row-note">Any additional items with clear justification</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="ab_other" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="category-divider">Adjustments (Deductions)</div>
+          <div class="input-row">
+            <div class="row-label">Replacement manager salary<div class="row-note">If owner performed a key function, deduct replacement cost</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="adj_mgr" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Missing recurring expenses<div class="row-note">Costs the owner didn't book but you will need</div></div>
+            <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="adj_missing" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          </div>
+        </div>
+
+        <div class="asking-input-section">
+          <div class="asking-label">Seller's asking price (optional — for implied multiple)</div>
+          <div class="input-right"><span class="currency-sym">$</span><input class="num-input" type="number" id="asking_price" placeholder="0" min="0" oninput="sde_recalc()"></div>
+          <div class="asking-result" id="implied-multiple">—</div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel">
+        <div class="result-card">
+          <div class="result-card-header">Adjusted SDE</div>
+          <div class="sde-hero">
+            <div class="sde-label">Seller's Discretionary Earnings</div>
+            <div class="sde-value" id="sde-output">$—</div>
+            <div class="sde-margin" id="sde-margin-output"></div>
+          </div>
+          <div class="metric-rows">
+            <div class="metric-row"><span class="metric-label">Net income (reported)</span><span class="metric-val" id="m-net-income">—</span></div>
+            <div class="metric-row"><span class="metric-label">Total add-backs</span><span class="metric-val" id="m-addbacks">—</span></div>
+            <div class="metric-row"><span class="metric-label">Total deductions</span><span class="metric-val" id="m-deductions">—</span></div>
+            <div class="metric-row"><span class="metric-label">Gross margin</span><span class="metric-val" id="m-gp-pct">—</span></div>
+            <div class="metric-row"><span class="metric-label">SDE margin</span><span class="metric-val" id="m-sde-pct">—</span></div>
+          </div>
+        </div>
+        <div class="result-card">
+          <div class="result-card-header">Valuation Range</div>
+          <div style="overflow-x:auto;">
+            <table class="val-table">
+              <thead><tr><th>Multiple</th><th>Implied Value</th></tr></thead>
+              <tbody id="val-table-body">
+                <tr><td>2.0×</td><td id="val-2x">—</td></tr>
+                <tr><td>2.5×</td><td id="val-25x">—</td></tr>
+                <tr><td>3.0×</td><td id="val-3x">—</td></tr>
+                <tr><td>3.5×</td><td id="val-35x">—</td></tr>
+                <tr><td>4.0×</td><td id="val-4x">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="result-card" style="padding:16px 20px;font-size:12.5px;color:var(--ink-mid);line-height:1.6;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px;">Note</div>
+          SDE is the standard valuation metric for businesses under ~$1M in earnings. It represents total economic benefit to a single full-time owner-operator, before debt service. Multiples typically range 2×–4×, skewing 2.5×–3.5× for solid service and SaaS businesses.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PANEL 4: DEBT MODEL
+════════════════════════════════════ -->
+<div id="panel-debtmodel" class="tool-panel">
+  <div class="page-wrap">
+    <div class="page-title-block">
+      <h1>Debt Serviceability Model</h1>
+      <p>Model loan structures against SDE to confirm the deal can service its debt and pay you a salary.</p>
+    </div>
+
+    <div class="loan-tabs">
+      <button class="loan-tab active" data-type="sba" onclick="dm_setLoanType('sba', this)">
+        <span class="tab-name">SBA 7(a)</span>
+        <span class="tab-hint">10% down · 10-year term · Prime + 2.75%</span>
+      </button>
+      <button class="loan-tab" data-type="conv" onclick="dm_setLoanType('conv', this)">
+        <span class="tab-name">Conventional</span>
+        <span class="tab-hint">20–30% down · 5–7 year term · market rate</span>
+      </button>
+      <button class="loan-tab" data-type="seller" onclick="dm_setLoanType('seller', this)">
+        <span class="tab-name">Seller Finance</span>
+        <span class="tab-hint">Custom terms negotiated with seller</span>
+      </button>
+    </div>
+
+    <div class="main-grid grid-dm">
+      <div class="inputs-col">
+        <div class="input-section">
+          <div class="section-header">Deal Parameters</div>
+          <div class="input-row">
+            <div class="row-label">Purchase price</div>
+            <div class="input-right"><span class="input-prefix">$</span><input class="num-input" type="number" id="purchase_price" placeholder="0" oninput="dm_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Down payment<div class="row-note" id="down-hint">SBA minimum: 10% of purchase price</div></div>
+            <div class="input-right"><input class="num-input" type="number" id="down_pct" placeholder="10" style="width:80px;" oninput="dm_recalc()"><span class="input-suffix">%</span></div>
+          </div>
+          <div class="derived-row"><span class="derived-label">Down payment (cash required)</span><span class="derived-val" id="down-amount">—</span></div>
+          <div class="derived-row"><span class="derived-label">Loan amount</span><span class="derived-val" id="loan-amount">—</span></div>
+        </div>
+
+        <div class="input-section">
+          <div class="section-header">Loan Terms</div>
+          <div class="input-row">
+            <div class="row-label">Interest rate<div class="row-note" id="rate-hint">SBA 7(a): Prime (currently ~8.5%) + 2.75% = ~11.25%</div></div>
+            <div class="input-right"><input class="num-input" type="number" id="interest_rate" placeholder="11.25" step="0.01" style="width:90px;" oninput="dm_recalc()"><span class="input-suffix">%</span></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Loan term<div class="row-note" id="term-hint">SBA 7(a): up to 10 years for business acquisition</div></div>
+            <div class="input-right"><input class="num-input" type="number" id="loan_term" placeholder="10" style="width:80px;" oninput="dm_recalc()"><span class="input-suffix">yrs</span></div>
+          </div>
+          <div class="derived-row"><span class="derived-label">Monthly payment</span><span class="derived-val" id="monthly-payment">—</span></div>
+          <div class="derived-row"><span class="derived-label">Annual debt service</span><span class="derived-val" id="annual-ds">—</span></div>
+        </div>
+
+        <div class="input-section">
+          <div class="section-header">Business Income</div>
+          <div class="input-row">
+            <div class="row-label">Adjusted SDE<div class="row-note">From the SDE Calculator, or enter manually</div></div>
+            <div class="input-right"><span class="input-prefix">$</span><input class="num-input" type="number" id="dm_sde" placeholder="0" oninput="dm_recalc()"></div>
+          </div>
+          <div class="input-row">
+            <div class="row-label">Your management salary reserve<div class="row-note">What you plan to pay yourself annually as operator</div></div>
+            <div class="input-right"><span class="input-prefix">$</span><input class="num-input" type="number" id="mgr_salary" placeholder="100000" oninput="dm_recalc()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel">
+        <div class="dscr-card">
+          <div class="dscr-card-header">DSCR (before salary)</div>
+          <div class="dscr-hero">
+            <div class="dscr-number" id="dscr-value">—</div>
+            <div class="dscr-label">Debt Service Coverage Ratio</div>
+            <div class="dscr-threshold" id="dscr-badge" style="display:none;"></div>
+          </div>
+          <table class="cf-table">
+            <tr><td>Adjusted SDE</td><td id="cf-sde">—</td></tr>
+            <tr><td>Annual debt service</td><td id="cf-ds">—</td></tr>
+            <tr><td>Pre-salary excess</td><td id="cf-pre-salary">—</td></tr>
+            <tr><td>Management salary reserve</td><td id="cf-salary">—</td></tr>
+            <tr class="total-row"><td>Net annual cash flow</td><td id="cf-net" class="">—</td></tr>
+          </table>
+        </div>
+
+        <div class="dscr-card">
+          <div class="dscr-card-header">DSCR (after salary deduction)</div>
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+            <div class="dscr-number" id="dscr-post-salary" style="font-size:36px;">—</div>
+            <div class="dscr-label">Coverage after paying yourself</div>
+            <div class="dscr-threshold" id="dscr-post-badge" style="display:none;margin-top:10px;"></div>
+          </div>
+          <div style="padding:12px 20px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">
+            SBA requires ≥ 1.25×. Some lenders require ≥ 1.25× <em>after</em> a market-rate management salary. Both matter.
+          </div>
+        </div>
+
+        <div class="max-pp-card">
+          <div class="max-pp-label">Max Purchase Price</div>
+          <div class="max-pp-value" id="max-pp">—</div>
+          <div class="max-pp-note" id="max-pp-note">at 1.25× DSCR — enter SDE and loan terms to calculate</div>
+        </div>
+
+        <div class="summary-note">
+          <div class="note-head">Lender benchmarks</div>
+          SBA 7(a): requires ≥ 1.25× DSCR on business cash flow before owner salary. Many lenders informally target 1.35–1.50× for comfort. Seller finance deals can be negotiated more flexibly, but model conservatively regardless.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-nav .tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════
+//  BUY BOX
+// ══════════════════════════════════════
+const bb_koLabels = ['SDE ≥ $200K', 'Business age ≥ 3 years', 'No customer > 40%', 'Seller transition support'];
+const bb_koIds    = ['sde_floor', 'age', 'concentration', 'transition'];
+const bb_scoredGroups = {
+  financial: ['revenue_size','sde_margin','revenue_trend','recurring','clean_books'],
+  business:  ['asset_light','owner_dep_bb','employees','sops'],
+  market:    ['niche','tech_risk_bb','tailwinds'],
+  deal:      ['price_multiple','seller_fin_bb','remote']
+};
+const bb_groupWeights = { financial: 35, business: 30, market: 20, deal: 15 };
+
+function bb_scoreVal(v) {
+  return v === 'meets' ? 1.0 : v === 'partial' ? 0.5 : 0;
+}
+
+function bb_onSelect(el) {
+  el.dataset.val = el.value;
+  bb_update();
+}
+
+function bb_update() {
+  const koList = document.getElementById('bb_knockout-list');
+  koList.innerHTML = '';
+  let knocked = false, anyKoAnswered = false;
+
+  bb_koIds.forEach((id, i) => {
+    const el = document.querySelector(`#panel-buybox .criterion-select[data-id="${id}"]`);
+    const v = el ? el.value : 'unknown';
+    if (v !== 'unknown') anyKoAnswered = true;
+    if (v === 'fails') knocked = true;
+    const item = document.createElement('div');
+    item.className = 'ko-item';
+    const dotClass = v === 'meets' ? 'pass' : v === 'fails' ? 'fail' : 'unknown';
+    const textClass = v === 'fails' ? 'fail' : '';
+    item.innerHTML = `<div class="ko-dot ${dotClass}"></div><span class="ko-text ${textClass}">${bb_koLabels[i]}</span>`;
+    koList.appendChild(item);
+  });
+
+  let totalScore = 0, totalAnswered = 0, totalPossible = 0;
+
+  Object.entries(bb_scoredGroups).forEach(([grp, ids]) => {
+    let grpScore = 0, grpPossible = 0, grpAnswered = 0;
+    ids.forEach(id => {
+      const el = document.querySelector(`#panel-buybox .criterion-select[data-id="${id}"]`);
+      if (!el) return;
+      grpPossible++;
+      if (el.value !== 'unknown') { grpAnswered++; grpScore += bb_scoreVal(el.value); }
+    });
+    const pct = grpAnswered > 0 ? (grpScore / grpAnswered) * bb_groupWeights[grp] : null;
+    const barEl = document.getElementById(`bb_bar-${grp}`);
+    const valEl = document.getElementById(`bb_val-${grp}`);
+    if (pct !== null) {
+      barEl.style.width = (pct / bb_groupWeights[grp] * 100) + '%';
+      valEl.textContent = Math.round(pct) + '/' + bb_groupWeights[grp];
+      totalScore += pct; totalAnswered += grpAnswered; totalPossible += grpPossible;
+    } else { barEl.style.width = '0%'; valEl.textContent = '—'; }
+  });
+
+  const scoreEl = document.getElementById('bb_score-number');
+  const tierEl  = document.getElementById('bb_tier-badge');
+  const recEl   = document.getElementById('bb_rec-text');
+
+  if (knocked) {
+    scoreEl.textContent = 'KO'; scoreEl.style.color = 'var(--danger)';
+    tierEl.style.display = 'inline-flex'; tierEl.className = 'tier-badge tier-ko';
+    tierEl.textContent = 'Disqualified';
+    recEl.textContent = 'One or more knockout criteria failed. This business does not fit your buy box. Move on.';
+  } else if (totalAnswered === 0 && !anyKoAnswered) {
+    scoreEl.textContent = '—'; scoreEl.style.color = 'var(--ink)';
+    tierEl.style.display = 'none';
+    recEl.textContent = 'Select ratings for each criterion above to generate your buy box assessment.';
+  } else {
+    const displayScore = totalAnswered > 0 ? Math.round(totalScore * (totalPossible / totalAnswered)) : null;
+    if (displayScore !== null) {
+      scoreEl.textContent = displayScore;
+      tierEl.style.display = 'inline-flex';
+      if (totalAnswered < totalPossible) {
+        scoreEl.style.color = 'var(--ink)'; tierEl.className = 'tier-badge tier-b';
+        tierEl.textContent = 'In progress…';
+        recEl.textContent = `Partial score based on ${totalAnswered} of ${totalPossible} criteria answered. Complete all criteria for a final assessment.`;
+      } else {
+        scoreEl.style.color = displayScore >= 70 ? 'var(--success)' : displayScore >= 50 ? 'var(--amber)' : 'var(--danger)';
+        if (displayScore >= 85) {
+          tierEl.className = 'tier-badge tier-a'; tierEl.textContent = 'Tier A — Strong Fit';
+          recEl.textContent = 'This business fits your buy box well. Move to LOI stage with confidence. Request CIM, 3-year P&Ls, and a seller call.';
+        } else if (displayScore >= 70) {
+          tierEl.className = 'tier-badge tier-b'; tierEl.textContent = 'Tier B — Good Fit';
+          recEl.textContent = 'Solid fit with a few gaps. Worth advancing — clarify weak areas in the next conversation before investing time in diligence.';
+        } else if (displayScore >= 50) {
+          tierEl.className = 'tier-badge tier-c'; tierEl.textContent = 'Tier C — Marginal';
+          recEl.textContent = 'Falls short in meaningful ways. Consider whether weaknesses are structurally fixable or priced in. High bar to justify continued time.';
+        } else {
+          tierEl.className = 'tier-badge tier-d'; tierEl.textContent = 'Tier D — Poor Fit';
+          recEl.textContent = 'Significant misalignment with your buy box. Pass unless there is a compelling thesis for why the numbers are wrong.';
+        }
+      }
+    }
+  }
+}
+
+document.querySelectorAll('#panel-buybox .criterion-select').forEach(el => { el.dataset.val = el.value; });
+
+// ══════════════════════════════════════
+//  DEAL SCORE
+// ══════════════════════════════════════
+const ds_factors = {
+  financial: { weight: 30, ids: ['rev_pred','ds_sde_margin','growth','ds_concentration'] },
+  business:  { weight: 30, ids: ['owner_dep_ds','team','systems','moat'] },
+  deal:      { weight: 25, ids: ['price','seller_fin_ds','ds_transition','working_cap'] },
+  risk:      { weight: 15, ids: ['industry_risk','tech_risk_ds','seller_motive'] }
+};
+const ds_scores = {};
+
+function ds_buildPips() {
+  document.querySelectorAll('#panel-dealscore .score-pip-row').forEach(row => {
+    const id = row.dataset.id;
+    ds_scores[id] = 0;
+    for (let i = 1; i <= 5; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'pip-btn';
+      btn.textContent = i;
+      btn.dataset.val = i;
+      btn.setAttribute('aria-label', `Score ${i}`);
+      btn.addEventListener('click', () => {
+        ds_scores[id] = parseInt(btn.dataset.val);
+        row.querySelectorAll('.pip-btn').forEach(b => {
+          b.className = 'pip-btn';
+          if (parseInt(b.dataset.val) <= ds_scores[id]) b.classList.add(`active-${ds_scores[id]}`);
+        });
+        ds_update();
+        setTimeout(saveInputs, 30);
+      });
+      row.appendChild(btn);
+    }
+  });
+}
+
+function ds_update() {
+  let totalWeighted = 0, totalAnswered = 0, totalFactors = 0;
+  Object.entries(ds_factors).forEach(([grp, cfg]) => {
+    let grpSum = 0, grpAnswered = 0;
+    cfg.ids.forEach(id => {
+      totalFactors++;
+      if (ds_scores[id] > 0) { grpSum += ds_scores[id]; grpAnswered++; totalAnswered++; }
+    });
+    const barEl = document.getElementById(`ds_bar-${grp}`);
+    const valEl = document.getElementById(`ds_val-${grp}`);
+    if (grpAnswered === 0) { barEl.style.width = '0%'; valEl.textContent = '—'; }
+    else {
+      const avg = grpSum / grpAnswered;
+      const pct = (avg / 5) * cfg.weight;
+      totalWeighted += pct;
+      barEl.style.width = (avg / 5 * 100) + '%';
+      valEl.textContent = avg.toFixed(1);
+    }
+  });
+
+  const scoreEl = document.getElementById('ds_total-score');
+  const tierEl  = document.getElementById('ds_tier-badge');
+  const recEl   = document.getElementById('ds_rec-text');
+
+  if (totalAnswered === 0) {
+    scoreEl.textContent = '—'; scoreEl.style.color = 'var(--ink)';
+    tierEl.style.display = 'none';
+    recEl.textContent = 'Select scores above to generate your deal assessment.';
+    return;
+  }
+
+  const displayScore = Math.min(100, Math.round(totalWeighted * (totalFactors / totalAnswered)));
+  scoreEl.textContent = displayScore;
+  tierEl.style.display = 'inline-flex';
+
+  if (displayScore >= 80) {
+    scoreEl.style.color = 'var(--success)'; tierEl.className = 'tier-badge tier-a';
+    tierEl.textContent = 'Tier A — Advance';
+    recEl.textContent = 'Strong deal across dimensions. Move to LOI and formal diligence. Protect yourself on reps & warranties and working capital peg.';
+  } else if (displayScore >= 65) {
+    scoreEl.style.color = 'var(--navy)'; tierEl.className = 'tier-badge tier-b';
+    tierEl.textContent = 'Tier B — Worth Pursuing';
+    recEl.textContent = 'Solid deal with identifiable gaps. Advance, but target your diligence on the weakest scoring dimensions before committing to LOI.';
+  } else if (displayScore >= 50) {
+    scoreEl.style.color = 'var(--amber)'; tierEl.className = 'tier-badge tier-c';
+    tierEl.textContent = 'Tier C — Proceed with Caution';
+    recEl.textContent = 'Mixed signals. Either re-price to reflect the risk, identify specific deal structures that mitigate the weaknesses, or pass.';
+  } else {
+    scoreEl.style.color = 'var(--danger)'; tierEl.className = 'tier-badge tier-d';
+    tierEl.textContent = 'Tier D — Pass';
+    recEl.textContent = 'Too many red flags to proceed at any reasonable price. Document what failed and move to your pipeline.';
+  }
+}
+
+ds_buildPips();
+
+// ══════════════════════════════════════
+//  SDE CALCULATOR
+// ══════════════════════════════════════
+const sde_INPUT_IDS = [
+  'revenue','cogs','opex','owner_comp_reported','da','interest','taxes',
+  'ab_owner_salary','ab_owner_benefits','ab_auto','ab_personal',
+  'ab_da','ab_interest','ab_onetime','ab_other',
+  'adj_mgr','adj_missing','asking_price'
+];
+
+function sde_n(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function sde_fmt(val) {
+  if (isNaN(val) || val === 0 || val === null) return '—';
+  return '$' + Math.abs(Math.round(val)).toLocaleString();
+}
+
+function sde_fmtPct(val) {
+  if (isNaN(val) || !isFinite(val)) return '—';
+  return val.toFixed(1) + '%';
+}
+
+function sde_recalc() {
+  const revenue = sde_n('revenue'), cogs = sde_n('cogs'), opex = sde_n('opex');
+  const ownerComp = sde_n('owner_comp_reported'), da = sde_n('da');
+  const interest = sde_n('interest'), taxes = sde_n('taxes');
+
+  const grossProfit = revenue - cogs;
+  const netIncome = grossProfit - opex - ownerComp - da - interest - taxes;
+
+  document.getElementById('gross-profit').textContent = revenue > 0 ? sde_fmt(grossProfit) : '$0';
+  document.getElementById('net-income').textContent = revenue > 0 ? sde_fmt(netIncome) : '$0';
+  document.getElementById('net-income-display').textContent = revenue > 0 ? sde_fmt(netIncome) : '$0';
+
+  const abOwnerSalary = sde_n('ab_owner_salary'), abBenefits = sde_n('ab_owner_benefits');
+  const abAuto = sde_n('ab_auto'), abPersonal = sde_n('ab_personal');
+  const abDA = sde_n('ab_da'), abInterest = sde_n('ab_interest');
+  const abOnetime = sde_n('ab_onetime'), abOther = sde_n('ab_other');
+  const totalAddbacks = abOwnerSalary + abBenefits + abAuto + abPersonal + abDA + abInterest + abOnetime + abOther;
+
+  const adjMgr = sde_n('adj_mgr'), adjMissing = sde_n('adj_missing');
+  const totalDeductions = adjMgr + adjMissing;
+
+  document.getElementById('addbacks-total-display').textContent = sde_fmt(totalAddbacks);
+
+  const sde = netIncome + totalAddbacks - totalDeductions;
+  const sdeEl = document.getElementById('sde-output');
+  if (revenue === 0) { sdeEl.textContent = '$—'; sdeEl.style.color = 'var(--ink)'; }
+  else { sdeEl.textContent = sde_fmt(sde); sdeEl.style.color = sde > 0 ? 'var(--success)' : 'var(--danger)'; }
+
+  const sdePct = revenue > 0 ? (sde / revenue * 100) : 0;
+  const gpPct  = revenue > 0 ? (grossProfit / revenue * 100) : 0;
+
+  document.getElementById('sde-margin-output').textContent = revenue > 0 ? sde_fmtPct(sdePct) + ' SDE margin' : '';
+  document.getElementById('m-net-income').textContent  = revenue > 0 ? sde_fmt(netIncome) : '—';
+  document.getElementById('m-addbacks').textContent    = totalAddbacks > 0 ? sde_fmt(totalAddbacks) : '—';
+  document.getElementById('m-deductions').textContent  = totalDeductions > 0 ? '(' + sde_fmt(totalDeductions) + ')' : '—';
+  document.getElementById('m-gp-pct').textContent      = revenue > 0 ? sde_fmtPct(gpPct) : '—';
+  document.getElementById('m-sde-pct').textContent     = revenue > 0 ? sde_fmtPct(sdePct) : '—';
+
+  const multiples = [2.0, 2.5, 3.0, 3.5, 4.0];
+  const mIds      = ['val-2x','val-25x','val-3x','val-35x','val-4x'];
+  const rows      = document.querySelectorAll('#val-table-body tr');
+  multiples.forEach((m, i) => {
+    document.getElementById(mIds[i]).textContent = sde > 0 ? sde_fmt(sde * m) : '—';
+    rows[i].className = '';
+  });
+
+  const asking = sde_n('asking_price');
+  const implEl = document.getElementById('implied-multiple');
+  if (asking > 0 && sde > 0) {
+    const impl = asking / sde;
+    implEl.textContent = impl.toFixed(2) + '× SDE';
+    implEl.className = 'asking-result ' + (impl <= 3.0 ? 'low' : impl <= 4.0 ? 'fair' : 'high');
+    let closest = 0, minDiff = Infinity;
+    multiples.forEach((m, i) => { const diff = Math.abs(m - impl); if (diff < minDiff) { minDiff = diff; closest = i; } });
+    rows[closest].className = 'highlight-row';
+  } else { implEl.textContent = '—'; implEl.className = 'asking-result'; }
+}
+
+sde_recalc();
+
+// ══════════════════════════════════════
+//  DEBT MODEL
+// ══════════════════════════════════════
+let dm_loanType = 'sba';
+const dm_defaults = {
+  sba:    { down: 10,  rate: 11.25, term: 10 },
+  conv:   { down: 25,  rate: 8.5,   term: 7  },
+  seller: { down: 20,  rate: 7.0,   term: 5  }
+};
+const dm_hints = {
+  sba: {
+    down: 'SBA minimum: 10% of purchase price',
+    rate: 'SBA 7(a): Prime (currently ~8.5%) + 2.75% = ~11.25%',
+    term: 'SBA 7(a): up to 10 years for business acquisition'
+  },
+  conv: {
+    down: 'Conventional: typically 20–30% down payment required',
+    rate: 'Conventional: current market rates ~7.5–9.5% for small business',
+    term: 'Conventional: typically 5–7 year term'
+  },
+  seller: {
+    down: 'Seller finance: negotiate with seller, 10–30% typical',
+    rate: 'Seller finance: often 6–8%, negotiate below market',
+    term: 'Seller finance: 3–7 years, sometimes with balloon'
+  }
+};
+
+function dm_n(id, fallback = 0) { return parseFloat(document.getElementById(id).value) || fallback; }
+
+function dm_fmt(val) {
+  if (val === null || val === undefined || isNaN(val)) return '—';
+  const sign = val < 0 ? '-' : '';
+  return sign + '$' + Math.abs(Math.round(val)).toLocaleString();
+}
+
+function dm_calcMonthlyPayment(principal, annualRate, termYears) {
+  if (principal <= 0 || annualRate <= 0 || termYears <= 0) return 0;
+  const r = (annualRate / 100) / 12;
+  const n = termYears * 12;
+  return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+}
+
+function dm_setLoanType(type, btn) {
+  dm_loanType = type;
+  document.querySelectorAll('#panel-debtmodel .loan-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const d = dm_defaults[type];
+  document.getElementById('down_pct').value = d.down;
+  document.getElementById('interest_rate').value = d.rate;
+  document.getElementById('loan_term').value = d.term;
+  const h = dm_hints[type];
+  document.getElementById('down-hint').textContent = h.down;
+  document.getElementById('rate-hint').textContent = h.rate;
+  document.getElementById('term-hint').textContent = h.term;
+  dm_recalc();
+  saveInputs();
+}
+
+function dm_recalc() {
+  const purchasePrice = dm_n('purchase_price');
+  const downPct       = dm_n('down_pct', 10);
+  const interestRate  = dm_n('interest_rate', 11.25);
+  const loanTermYears = dm_n('loan_term', 10);
+  const sde           = dm_n('dm_sde');
+  const mgrSalary     = dm_n('mgr_salary', 0);
+
+  const downAmt  = purchasePrice * (downPct / 100);
+  const loanAmt  = purchasePrice - downAmt;
+  const monthly  = dm_calcMonthlyPayment(loanAmt, interestRate, loanTermYears);
+  const annualDS = monthly * 12;
+
+  document.getElementById('down-amount').textContent    = purchasePrice > 0 ? dm_fmt(downAmt)  : '—';
+  document.getElementById('loan-amount').textContent    = purchasePrice > 0 ? dm_fmt(loanAmt)  : '—';
+  document.getElementById('monthly-payment').textContent = annualDS > 0 ? dm_fmt(monthly)  : '—';
+  document.getElementById('annual-ds').textContent      = annualDS > 0 ? dm_fmt(annualDS) : '—';
+
+  const dscrEl      = document.getElementById('dscr-value');
+  const badgeEl     = document.getElementById('dscr-badge');
+  const postDscrEl  = document.getElementById('dscr-post-salary');
+  const postBadgeEl = document.getElementById('dscr-post-badge');
+
+  if (sde > 0 && annualDS > 0) {
+    const dscr = sde / annualDS;
+    const preSalaryExcess = sde - annualDS;
+    const netCF    = preSalaryExcess - mgrSalary;
+    const dscrPost = (sde - mgrSalary) / annualDS;
+
+    dscrEl.textContent = dscr.toFixed(2) + '×';
+    dscrEl.style.color = dscr >= 1.5 ? 'var(--success)' : dscr >= 1.25 ? 'var(--navy)' : 'var(--danger)';
+    badgeEl.style.display = 'inline-flex';
+    if (dscr >= 1.5) { badgeEl.className = 'dscr-threshold pass-threshold'; badgeEl.textContent = '✓ Well covered'; }
+    else if (dscr >= 1.25) { badgeEl.className = 'dscr-threshold warn-threshold'; badgeEl.textContent = '≈ Passes minimum'; }
+    else { badgeEl.className = 'dscr-threshold fail-threshold'; badgeEl.textContent = '✗ Below 1.25× threshold'; }
+
+    document.getElementById('cf-sde').textContent        = dm_fmt(sde);
+    document.getElementById('cf-ds').textContent         = '(' + dm_fmt(annualDS) + ')';
+    document.getElementById('cf-pre-salary').textContent = dm_fmt(preSalaryExcess);
+    document.getElementById('cf-salary').textContent     = mgrSalary > 0 ? '(' + dm_fmt(mgrSalary) + ')' : '—';
+    const cfNetEl = document.getElementById('cf-net');
+    cfNetEl.textContent = dm_fmt(netCF);
+    cfNetEl.className = netCF >= 0 ? 'positive' : 'negative';
+
+    if (mgrSalary > 0) {
+      postDscrEl.textContent = dscrPost.toFixed(2) + '×';
+      postDscrEl.style.color = dscrPost >= 1.25 ? 'var(--success)' : dscrPost >= 1.0 ? 'var(--amber)' : 'var(--danger)';
+      postBadgeEl.style.display = 'inline-flex';
+      if (dscrPost >= 1.25) { postBadgeEl.className = 'dscr-threshold pass-threshold'; postBadgeEl.textContent = '✓ Covers salary + debt'; }
+      else if (dscrPost >= 1.0) { postBadgeEl.className = 'dscr-threshold warn-threshold'; postBadgeEl.textContent = '≈ Tight — consider salary cut'; }
+      else { postBadgeEl.className = 'dscr-threshold fail-threshold'; postBadgeEl.textContent = '✗ SDE insufficient for salary + debt'; }
+    } else { postDscrEl.textContent = '—'; postDscrEl.style.color = 'var(--ink)'; postBadgeEl.style.display = 'none'; }
+  } else {
+    dscrEl.textContent = '—'; dscrEl.style.color = 'var(--ink)'; badgeEl.style.display = 'none';
+    postDscrEl.textContent = '—'; postDscrEl.style.color = 'var(--ink)'; postBadgeEl.style.display = 'none';
+    ['cf-sde','cf-ds','cf-pre-salary','cf-salary'].forEach(id => document.getElementById(id).textContent = '—');
+    const cfNetEl = document.getElementById('cf-net');
+    cfNetEl.textContent = '—'; cfNetEl.className = '';
+  }
+
+  if (sde > 0 && interestRate > 0 && loanTermYears > 0 && downPct > 0) {
+    const maxAnnualDS = sde / 1.25;
+    const maxMonthly  = maxAnnualDS / 12;
+    const r = (interestRate / 100) / 12;
+    const nMonths = loanTermYears * 12;
+    const factor  = (r * Math.pow(1 + r, nMonths)) / (Math.pow(1 + r, nMonths) - 1);
+    const maxLoan = maxMonthly / factor;
+    const maxPP   = maxLoan / (1 - downPct / 100);
+    document.getElementById('max-pp').textContent = dm_fmt(maxPP);
+    document.getElementById('max-pp-note').textContent = `at 1.25× DSCR · ${downPct}% down · ${interestRate}% rate · ${loanTermYears}-year term`;
+  } else {
+    document.getElementById('max-pp').textContent = '—';
+    document.getElementById('max-pp-note').textContent = 'Enter SDE and loan terms to calculate';
+  }
+}
+
+// Set SBA defaults
+document.getElementById('down_pct').value    = 10;
+document.getElementById('interest_rate').value = 11.25;
+document.getElementById('loan_term').value   = 10;
+dm_recalc();
+
+// ══════════════════════════════════════
+//  COMBINED PERSISTENCE
+// ══════════════════════════════════════
+const SAVE_KEY = 'eta2026_toolkit';
+let _isLoading = false;
+let _flashTimer;
+
+function bb_getInputData() {
+  const d = {};
+  document.querySelectorAll('#panel-buybox .criterion-select').forEach(el => { d[el.dataset.id] = el.value; });
+  return d;
+}
+
+function bb_applyData(d) {
+  if (!d) return;
+  Object.entries(d).forEach(([id, val]) => {
+    const el = document.querySelector(`#panel-buybox .criterion-select[data-id="${id}"]`);
+    if (el) { el.value = val; el.dataset.val = val; }
+  });
+  bb_update();
+}
+
+function ds_getInputData() {
+  return { scores: { ...ds_scores } };
+}
+
+function ds_applyData(d) {
+  if (!d || !d.scores) return;
+  Object.entries(d.scores).forEach(([id, val]) => {
+    ds_scores[id] = val;
+    const row = document.querySelector(`#panel-dealscore .score-pip-row[data-id="${id}"]`);
+    if (row) {
+      row.querySelectorAll('.pip-btn').forEach(btn => {
+        btn.className = 'pip-btn';
+        if (parseInt(btn.dataset.val) <= val) btn.classList.add(`active-${val}`);
+      });
+    }
+  });
+  ds_update();
+}
+
+function sde_getInputData() {
+  const d = {};
+  sde_INPUT_IDS.forEach(id => { const el = document.getElementById(id); if (el) d[id] = el.value; });
+  return d;
+}
+
+function sde_applyData(d) {
+  if (!d) return;
+  sde_INPUT_IDS.forEach(id => { const el = document.getElementById(id); if (el && d[id] !== undefined) el.value = d[id]; });
+  sde_recalc();
+}
+
+const dm_INPUT_IDS = ['purchase_price','down_pct','interest_rate','loan_term','dm_sde','mgr_salary'];
+
+function dm_getInputData() {
+  const d = { loanType: dm_loanType };
+  dm_INPUT_IDS.forEach(id => { const el = document.getElementById(id); if (el) d[id] = el.value; });
+  return d;
+}
+
+function dm_applyData(d) {
+  if (!d) return;
+  if (d.loanType && dm_defaults[d.loanType]) {
+    dm_loanType = d.loanType;
+    document.querySelectorAll('#panel-debtmodel .loan-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.type === d.loanType);
+    });
+    const h = dm_hints[d.loanType];
+    if (h) {
+      document.getElementById('down-hint').textContent = h.down;
+      document.getElementById('rate-hint').textContent = h.rate;
+      document.getElementById('term-hint').textContent = h.term;
+    }
+  }
+  dm_INPUT_IDS.forEach(id => { const el = document.getElementById(id); if (el && d[id] !== undefined) el.value = d[id]; });
+  dm_recalc();
+}
+
+function getAllData() {
+  return {
+    companyName: document.getElementById('deal-name').value,
+    buyBox:    bb_getInputData(),
+    dealScore: ds_getInputData(),
+    sdeCalc:   sde_getInputData(),
+    debtModel: dm_getInputData()
+  };
+}
+
+function applyAllData(d) {
+  if (!d) return;
+  const nameEl = document.getElementById('deal-name');
+  if (d.companyName !== undefined) nameEl.value = d.companyName;
+  // Backwards compat: old deal-score export had a .name field
+  else if (d.dealScore && d.dealScore.name) nameEl.value = d.dealScore.name;
+  bb_applyData(d.buyBox);
+  ds_applyData(d.dealScore);
+  sde_applyData(d.sdeCalc);
+  dm_applyData(d.debtModel);
+}
+
+function saveInputs() {
+  if (_isLoading) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(getAllData())); } catch(e) {}
+  flashSaved();
+}
+
+function loadInputs() {
+  _isLoading = true;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) applyAllData(JSON.parse(raw));
+  } catch(e) {}
+  _isLoading = false;
+}
+
+function exportJSON() {
+  const payload = {
+    tool: 'eta-toolkit', version: 1,
+    saved: new Date().toISOString(),
+    data: getAllData()
+  };
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })),
+    download: 'eta-toolkit.json'
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function importJSON(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      applyAllData(parsed.data || parsed);
+      saveInputs();
+    } catch(err) { alert('Could not read this file — make sure it is a JSON export from the ETA Toolkit.'); }
+  };
+  reader.readAsText(file); input.value = '';
+}
+
+function flashSaved() {
+  const el = document.getElementById('hdr-save-status');
+  const lb = document.getElementById('hdr-save-label');
+  if (!el || !lb) return;
+  el.classList.add('just-saved'); lb.textContent = 'Saved';
+  clearTimeout(_flashTimer);
+  _flashTimer = setTimeout(() => { el.classList.remove('just-saved'); lb.textContent = 'Auto-saved'; }, 2000);
+}
+
+// Wire up all inputs for auto-save
+document.querySelectorAll('#panel-buybox .criterion-select').forEach(el => el.addEventListener('change', saveInputs));
+document.getElementById('deal-name').addEventListener('input', saveInputs);
+sde_INPUT_IDS.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', saveInputs); });
+dm_INPUT_IDS.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', saveInputs); });
+
+loadInputs();
+</script>
+</body>
+</html>
